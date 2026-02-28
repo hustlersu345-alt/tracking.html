@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Tracking Result - NovaTrack Express</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h2 style="text-align:center;margin-top:40px;">Shipment Details</h2>
+
+<div id="result" style="max-width:500px;margin:40px auto;"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBQCvjTXUO4RuPHkD7Ym5LP9duLmcWpsKM",
+  authDomain: "novatrack-express.firebaseapp.com",
+  databaseURL: "https://novatrack-express-default-rtdb.firebaseio.com",
+  projectId: "novatrack-express",
+  storageBucket: "novatrack-express.firebasestorage.app",
+  messagingSenderId: "760595516025",
+  appId: "1:760595516025:web:5816b7a4d7e4b43e24e2a8"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// Get tracking number from URL
+const params = new URLSearchParams(window.location.search);
+const code = params.get("code");
+
+const resultBox = document.getElementById("result");
+
+if(code){
+  const snapshot = await get(ref(db, "shipments/" + code));
+
+  if (snapshot.exists()) {
+    const data = snapshot.val();
+    resultBox.innerHTML = `
+      <h3>Status: ${data.status}</h3>
+      <p><strong>From:</strong> ${data.origin}</p>
+      <p><strong>To:</strong> ${data.destination}</p>
+      <p><strong>Estimated Delivery:</strong> ${data.delivery}</p>
+    `;
+  } else {
+    resultBox.innerHTML = "<p>Tracking number not found.</p>";
+  }
+} else {
+  resultBox.innerHTML = "<p>No tracking number provided.</p>";
+}
+</script>
+
+</body>
+</html>
